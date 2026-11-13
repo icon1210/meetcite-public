@@ -36,7 +36,7 @@ Last reviewed: 13 November 2026.
 | Evidence type | Status now | How it can legitimately be obtained |
 |---|---|---|
 | GitHub activity | ✔ 12 commits, CI, tags, documentation; teammate activity: none yet | Keep working through PRs; review teammates' PRs (reviews are visible evidence of leadership) |
-| Technical architecture | ✔ [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Write decision records for future major changes |
+| Technical architecture | ✔ [ARCHITECTURE.md](ARCHITECTURE.md) | Write decision records for future major changes |
 | Product demonstration | ✔ Live site; ✘ no recorded demo | Record a short demo video using a public AMI meeting |
 | Documented decisions | ✔ Development log, timeline, AI declaration | Keep them updated |
 | Testing results | ✔ Automated test counts and CI history; ✘ no accuracy results | Run the AMI evaluation (C1 vs C2) and publish the results |

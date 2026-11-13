@@ -1,7 +1,7 @@
 # AI usage and declaration
 
 This document says plainly how generative AI was used to **build** MeetCite. Using AI inside the product (speech
-recognition, minutes, the AI check) is a separate subject, covered in [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md).
+recognition, minutes, the AI check) is a separate subject, covered in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 It is written for academic transparency (University of the West of Scotland, MSc IT, Group 8) and for anyone
 assessing the repository. Last reviewed: 13 November 2026.

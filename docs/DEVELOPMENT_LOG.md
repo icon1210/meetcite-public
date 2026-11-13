@@ -64,7 +64,7 @@ commit (`cc4aaca`, 175 files). Day-by-day detail for that period exists only in 
 * **Implementation.** A web app talks to an API. A background worker runs the processing pipeline in stages, saving
   each stage's output so a failed job resumes instead of starting again **[Git]**.
 * **Files.** `backend/app/main.py`, `backend/app/pipeline/runner.py`, `backend/app/jobs.py`, `backend/alembic/` **[Git]**.
-* **Diagrams.** [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md).
+* **Diagrams.** [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## 6. Frontend development
 

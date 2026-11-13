@@ -75,7 +75,7 @@ what is planned.
 
 These are each member's **areas of responsibility**. Contributions that can be verified in the repository are
 listed in [CONTRIBUTORS.md](CONTRIBUTORS.md) and [docs/TEAM_CONTRIBUTIONS.md](docs/TEAM_CONTRIBUTIONS.md). To
-contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); open work is on the [issues](https://github.com/icon1210/meetcite/issues) page.
 
 ## Features
 
@@ -405,14 +405,16 @@ the full declaration is in [docs/AI_USAGE_AND_DECLARATION.md](docs/AI_USAGE_AND_
 
 | Document | Contents |
 |---|---|
-| [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) | How the system works, with diagrams |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the system works, with diagrams |
 | [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) | How each part was built, with evidence |
 | [docs/DEVELOPMENT_TIMELINE.md](docs/DEVELOPMENT_TIMELINE.md) | Dated overview of the project |
 | [docs/VERSION_HISTORY.md](docs/VERSION_HISTORY.md) | Releases and what changed in each |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Finished and planned work |
 | [docs/AI_USAGE_AND_DECLARATION.md](docs/AI_USAGE_AND_DECLARATION.md) | How AI was used to build MeetCite |
 | [docs/TEAM_CONTRIBUTIONS.md](docs/TEAM_CONTRIBUTIONS.md) · [CONTRIBUTORS.md](CONTRIBUTORS.md) | Who is responsible for what, and verified contributions |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, pull requests, reviews, testing, releases |
+| [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md) | Rules and the step-by-step workflow: issues, board, branches, pull requests, reviews |
+| [docs/TEAM_RESPONSIBILITIES.md](docs/TEAM_RESPONSIBILITIES.md) | Who owns each area (assigned, not completed) |
+| [CHANGELOG.md](CHANGELOG.md) · [docs/RELEASE_PROCESS.md](docs/RELEASE_PROCESS.md) | Changes per release, and how releases are made |
 | [docs/PRODUCT_AND_TECHNICAL_LEADERSHIP.md](docs/PRODUCT_AND_TECHNICAL_LEADERSHIP.md) | The repository owner's individual role and the evidence for it |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Server setup, updates and backups |
 

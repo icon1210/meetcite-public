@@ -90,10 +90,8 @@ the date of the commit it marks.
 
 ## Making a release from now on
 
-1. Merge the release's pull requests into `main` once CI has passed.
-2. Update this file. List each change with its pull request number and author.
-3. Tag the release: `git tag -a v0.7.0 -m "..."`, then `git push origin v0.7.0`.
-4. Create a GitHub Release from the tag, using this file's section as the notes.
+See [RELEASE_PROCESS.md](RELEASE_PROCESS.md). From 0.7.0, tags use the form `v0.7.0` and every change is
+listed with its pull request and author in [CHANGELOG.md](../CHANGELOG.md).
 
 Planned versions **[Planned]**:
 * **0.7.0:** first team pull requests.

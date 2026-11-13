@@ -8,7 +8,7 @@ Last updated: 13 November 2026.
 
 | Name | GitHub | Role | Responsibilities | Verified contributions |
 |---|---|---|---|---|
-| Olayinka Williams Ajibola | [icon1210](https://github.com/icon1210) | Project Design Lead | AI pipeline, interface and UI/UX, product direction, architecture | All 12 commits on `main` (13 Oct to 13 Nov 2026; prototype work from 8 Oct), made with Claude Code ([see declaration](docs/AI_USAGE_AND_DECLARATION.md)); hosting, domain and deployment decisions; task allocation |
+| Olayinka Williams Ajibola | [icon1210](https://github.com/icon1210) | Project Design Lead | AI pipeline, interface and UI/UX, product direction, architecture | All 13 commits on `main` (13 Oct to 13 Nov 2026; prototype work from 8 Oct), made with Claude Code ([see declaration](docs/AI_USAGE_AND_DECLARATION.md)); hosting, domain and deployment decisions; task allocation |
 | Oguanya Kenneth Ifeanyi | [oguanyak](https://github.com/oguanyak) | Group Lead | Database, accounts, data protection | None recorded yet. Invited to the repository on 12 Nov 2026; invitation pending. |
 | Iloanugo Onyeka Pascal | [Pasilo01](https://github.com/Pasilo01) | AI Evaluation Lead | Transcription, speakers, C1 vs C2 evaluation | None recorded yet. Invited 29 Oct 2026; write access confirmed. |
 | Emmanuel Chieji | *to be confirmed* | Testing, Security and Deployment Lead | Media processing, tests, deployment | None recorded yet. Not yet invited (GitHub username needed). |
