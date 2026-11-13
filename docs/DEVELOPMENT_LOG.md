@@ -85,16 +85,26 @@ owns a part of the system (see the task allocation) and their own changes appear
 * **Test what users see:** browser tests caught real problems (a dashboard that overflowed on phones, misleading
   "done" hints in series memory) that unit tests missed.
 
+## Repository maintenance: student IDs removed from history (13 November 2026)
+
+A group document (`docs/MeetMind_Viva_Guides.pdf`) had been committed in the rename commit on 13 October 2026,
+before the rule that keeps group documents out of the repository existed. It contained the five members' student
+ID numbers. To protect that personal data, the file was removed from every commit with `git filter-branch`. Nothing
+else changed: every commit keeps its original author, date, message and code (verified by comparing them before and
+after). Because Git identifies commits by their content, commits from the rename onwards received new IDs, and the
+tags were moved to the matching new commits; the table below shows the new IDs. A full backup of the repository as
+it was before this change is kept privately by the group.
+
 ## Milestone tags
 
 | Tag | Commit | Date | Milestone |
 |---|---|---|---|
 | `v0.1-prototype` | `cc4aaca` | 13 Oct 2026 | First commit: working prototype (phases 1 to 4) |
-| `v0.2-meetcite` | `461341c` | 13 Oct 2026 | Renamed to MeetCite |
-| `v1.0-live` | `89b5042` | 20 Oct 2026 | Live at meetcite.com.ng with nightly backups |
-| `v1.1-responsive` | `e5f07fe` | 21 Oct 2026 | Fits every screen, screen-size test |
-| `v1.2-attention` | `97bc55c` | 21 Oct 2026 | "Needs your attention" panel |
-| `v1.3-ethics-ready` | `288b860` | 21 Oct 2026 | Study design and documents match the ethics application |
+| `v0.2-meetcite` | `38b95de` | 13 Oct 2026 | Renamed to MeetCite |
+| `v1.0-live` | `bed2b35` | 20 Oct 2026 | Live at meetcite.com.ng with nightly backups |
+| `v1.1-responsive` | `ec742a1` | 21 Oct 2026 | Fits every screen, screen-size test |
+| `v1.2-attention` | `9bc1d36` | 21 Oct 2026 | "Needs your attention" panel |
+| `v1.3-ethics-ready` | `7ba24b3` | 21 Oct 2026 | Study design and documents match the ethics application |
 
 ## Next
 
