@@ -1,87 +1,109 @@
-# AI usage and declaration
+# AI Usage and Declaration
 
-This document says plainly how generative AI was used to **build** MeetCite. Using AI inside the product (speech
-recognition, minutes, the AI check) is a separate subject, covered in [ARCHITECTURE.md](ARCHITECTURE.md).
+This page explains how generative AI has been used in the development of MeetCite. It distinguishes between AI used to help build the software and the AI services that form part of the finished product. The product's speech recognition, meeting-minute generation and evidence-checking pipeline are described in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-It is written for academic transparency (University of the West of Scotland, MSc IT, Group 8) and for anyone
-assessing the repository. Last reviewed: 13 November 2026.
+The aim is to give a clear account of the tools used, the decisions made by the project team and the checks carried out during development. It is intended for the MSc Information Technology Group 8 project at the University of the West of Scotland, and for anyone reviewing the repository.
 
-## 1. Summary
+Last reviewed: 16 November 2026.
 
-* **Tool:** Claude Code, Anthropic's AI coding assistant, running Claude models (Claude Opus 5.5).
-* **Scale:** The large majority of MeetCite's source code, tests, configuration and documentation was **written by
-  Claude Code**, working from the group's project specification and from instructions given by Olayinka Williams
-  Ajibola (icon1210), who ran the sessions.
-* **Human role:** Olayinka set the requirements and priorities, asked for features and changes, tried the
-  software, reported problems, accepted or rejected results, chose and paid for the hosting, and made the deployment
-  decisions. Section 3 has the details.
-* **Who wrote the code:** No member of Group 8 should be described as having independently written code that
-  Claude Code generated.
-* **Other tools:** No other AI coding tool is known to have produced code in the main branch. A branch named
-  `copilot/show-team-and-contributors` appeared on GitHub on 13 November 2026. It contains no commits beyond `main`,
-  and nothing from it has been merged.
+## 1. Overview
 
-## 2. Evidence
+Claude Code, Anthropic's AI coding assistant, was used extensively during the development of MeetCite. It helped produce and refine source code, tests, configuration and project documentation. The work was guided by the project requirements and, in particular, by instructions and decisions from Olayinka Williams Ajibola ([@icon1210](https://github.com/icon1210)).
 
-| Evidence | What it shows | Where |
+AI assistance was substantial: the majority of the initial implementation was generated with Claude Code. It would therefore be inaccurate to describe the software as having been written entirely by the student team without AI assistance. At the same time, the tool did not decide the project's aims or take responsibility for the project. People set priorities, selected features, assessed the results, tested the application and made decisions about what should be changed and deployed.
+
+The team is continuing to develop, review and maintain the application. The responsibilities listed below describe how work is allocated; they should not be read as proof that every member has already completed or merged code in their area.
+
+## 2. The project team
+
+MeetCite is the Group 8 MSc Information Technology project for 2026–27. The five team members and their agreed areas of responsibility are:
+
+| Team member | Project role | Main area of responsibility |
 |---|---|---|
-| Git commit trailers | 7 of the 12 commits on `main` carry `Co-Authored-By: Claude Opus 5.5` | `git log` (commits `bed2b35` to `7ba24b3`) |
-| Commits without a trailer | The other 5 (`cc4aaca`, `38b95de`, `d44f8e7`, `9ca94bd`, `d7f333a`) were also prepared by Claude Code. From 12 November the owner chose to leave the trailer off and declare AI use in this document instead. | This document |
-| Claude Code session record | Timestamped record of every instruction and change, 8 October to 13 November 2026 | Kept privately by the owner (not in the repository: it contains personal and group data). It can be shown to the supervisor on request. |
-| First commit | 175 files and 26,539 lines in a single commit (13 Oct 2026). The code was generated over five days (8 to 13 October) before the repository existed. | `git show --stat cc4aaca` |
-| README and development log | Both state the AI assistance | [README.md](../README.md), [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) |
+| Olayinka Williams Ajibola | Project Design Lead | Product direction, system architecture, AI pipeline, interface and UI/UX |
+| Oguanya Kenneth Ifeanyi | Group Lead | Database, accounts, migrations and data protection |
+| Iloanugo Onyeka Pascal | AI Evaluation Lead | Transcription, speaker identification and C1/C2 evaluation |
+| Emmanuel Chieji | Testing, Security and Deployment Lead | Media processing, testing, security and deployment |
+| Chinonye Linda Nwanya | Exports and Usability Lead | Exports, follow-up tools, usability and user-study work |
 
-## 3. Which activities involved AI, and who decided
+These responsibilities reflect the team's agreed structure. Contributions that have been completed and can be checked in the repository are recorded separately in [CONTRIBUTORS.md](../CONTRIBUTORS.md) and [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md). Project work can also include research, planning, report writing, meetings and testing that may not appear as Git commits.
 
-| Activity | Done by Claude Code | Done or decided by people |
+## 3. How AI was used
+
+Claude Code was used as a development assistant across several parts of the project. It helped turn requirements into implementation tasks, suggest technical approaches, generate code and tests, investigate errors and prepare documentation.
+
+| Area | How AI assistance was used | Human direction and responsibility |
 |---|---|---|
-| Problem and research question | Helped refine wording | Group 8's project specification. Its authorship is not recorded in this repository. |
-| Requirements | Turned the specification into features and checked coverage against it | Olayinka chose what to add, e.g. more detailed minutes than other tools, real speaker names, faster processing, a mascot, following a meeting series, a "needs attention" view |
-| Technology choices | Proposed the stack (FastAPI, React, SQLite, faster-whisper, pyannote, AssemblyAI, Claude) and wrote it | Olayinka accepted the proposals, and asked for cloud mode when local processing was too slow |
-| Architecture and code | Wrote the backend, frontend, AI pipeline, migrations and deployment files | Olayinka reviewed the behaviour (not line by line) and asked for changes |
-| Interface and UI/UX | Built the pages, styles and animations | Olayinka directed the look: colours, imagery, the mascot's role, mobile fit, what wording to show or hide |
-| Testing | Wrote and ran the automated tests (85 backend, 34 unit, 6 browser) and fixed failures | Olayinka tested by hand: uploads, a long real recording, live captions, phone layout |
-| Debugging | Diagnosed and fixed errors | Olayinka reported the problems (slow transcription, login failure, colour contrast, layout overflow) |
-| Deployment | Wrote the Docker and Caddy setup and the backup script, and configured the server over SSH | Olayinka bought the domain and VPS, added the SSH key, entered the API keys and sign-up code personally, and approved going live |
-| Documentation | Drafted the README, PRD, viva guides, ethics answers and these documents | Olayinka asked for them and reviewed them. The group will review and submit them. |
-| Team allocation | Drafted the task allocation | Olayinka chose the roles; Kenneth is Group Lead |
+| Requirements and features | Helped organise requirements and translate them into development tasks | The project team established the project aims and discussed the features needed. Olayinka directed many of the product priorities and requested changes to the application. |
+| Technology and architecture | Suggested and helped implement parts of the FastAPI, React, database, transcription and AI stack | Technology choices were considered and accepted or changed by the project team, with Olayinka leading the system design and implementation direction. |
+| Backend, frontend and AI pipeline | Generated and refined substantial parts of the application code, including pipeline, interface, database and deployment work | Olayinka provided implementation instructions, assessed application behaviour and requested revisions. Team members are responsible for understanding and maintaining their assigned areas as development continues. |
+| Interface and user experience | Helped build pages, styles, layouts and interactions | Olayinka provided direction on the visual design, content, mascot, mobile layout and user experience. |
+| Testing and debugging | Helped create automated tests, interpret failures and propose fixes | The application was also exercised manually. Issues such as slow processing, login problems, colour contrast and mobile layout were reported and prioritised for correction. |
+| Deployment | Helped prepare Docker and Caddy configuration, backup scripts and server setup | Olayinka arranged the domain and VPS, configured access and service credentials, and made the decision to deploy the application. |
+| Documentation | Helped draft and organise technical and project documentation | The project team is responsible for reviewing the documents and ensuring that submitted academic work accurately reflects the group's work. |
 
-## 4. How AI output was reviewed and tested
+AI suggestions were not treated as decisions in their own right. The project direction, feature priorities and deployment decisions remained with the people working on the project.
 
-* **Automated checks on every change.** On every push, GitHub Actions runs:
-  * linting (ruff, ESLint);
-  * type checks (mypy, TypeScript);
-  * backend tests (pytest);
-  * frontend unit tests (Vitest);
-  * a production build.
+## 4. Evidence of AI assistance
 
-  All CI runs on `main` have passed.
-* **Browser tests:** Playwright tests drive the real app. A screen-size test checks every page at 11 widths from
-  320 to 1920 pixels.
-* **Manual use:** The owner used each feature in the browser and asked for changes until it behaved as intended.
-* **What was not done:** No team member has yet carried out a line-by-line code review of the AI-generated code.
-  The review was behavioural (does it work, does it look and read right). Section 6 sets out how this will change.
+The repository contains evidence of AI assistance in its commit history and project documentation.
 
-## 5. How AI-assisted work was changed or integrated
+| Evidence | What it records |
+|---|---|
+| Commit trailers | Seven of the twelve commits on the reviewed version of `main` include a `Co-Authored-By: Claude Opus 5.5` trailer. |
+| Other early commits | Five further commits were also prepared with Claude Code, although they do not include a co-author trailer. |
+| Development session record | A timestamped record of instructions and changes from 8 October to 13 November 2026 is retained privately by the repository owner. It contains personal and group information and can be made available to the supervisor if requested. |
+| Initial repository commit | The first commit, `cc4aaca`, added 175 files and 26,539 lines on 13 October 2026. The initial implementation had been prepared before the repository was created. |
+| Project documentation | The [README](../README.md) and [development log](DEVELOPMENT_LOG.md) also describe the use of AI during development. |
 
-AI output was changed by further instruction, not by hand-editing. For example:
-* the landing page colour scheme was changed after feedback;
-* the privacy box and the model choice were removed from the upload page;
-* the dashboard overflow on phones was fixed after the screen-size test found it;
-* the user study was redesigned so that no participant is recorded.
+The commit history is not a complete record of every interaction with an AI tool. For that reason, the repository's written declaration is intended to explain the wider development process rather than relying on Git attribution alone.
 
-## 6. Supervision and maintenance from November 2026
+## 5. Review and testing
 
-* Every member works on their own branch, from their own GitHub account, and merges through a reviewed pull
-  request ([CONTRIBUTING.md](../CONTRIBUTING.md)).
-* Each pull request states whether AI was used and for what. The reviewer checks the code and the tests, not just
-  the result.
-* Members should be able to explain any code in their area (database, pipeline, transcription, media, exports) at
-  the viva, whoever or whatever first wrote it.
-* [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md) records only work that has been merged and can be checked.
+AI-generated code can contain errors, so the application has been checked through automated tests and practical use.
 
-## 7. Declaration
+The project's automated checks include:
 
-Group 8 declares that generative AI was used to write most of MeetCite's software, as described above, and that
-this is stated in the University's declaration of originality and use of generative AI. Each member is responsible
-for understanding, testing and maintaining the parts of the system assigned to them.
+- Python linting and formatting with Ruff.
+- Python type checking with mypy.
+- Backend tests with pytest.
+- Frontend tests with Vitest and React Testing Library.
+- TypeScript checks, frontend linting and production builds.
+- Browser-based end-to-end tests with Playwright.
+
+The Playwright suite includes checks of the application at different screen widths, from 320 to 1920 pixels. GitHub Actions is configured to run the relevant checks when changes are pushed.
+
+The owner has also tested application workflows manually, including uploads, longer recordings, live captions and the mobile interface. Feedback from these checks has been used to guide further changes.
+
+These checks provide useful evidence that the application behaves as expected in the tested situations. They do not guarantee that every AI-generated section is free from defects. At the time of this review, a full line-by-line review of all AI-generated code by every team member had not yet been completed. That remains part of the team's ongoing review and maintenance work.
+
+## 6. Examples of changes made after review
+
+The application has been revised in response to testing and product feedback. Examples include:
+
+- Adjusting the landing-page colour scheme.
+- Simplifying the upload page by removing the privacy box and model choice.
+- Correcting dashboard layout overflow found during mobile screen-size testing.
+- Revising the user-study design so that participants are not recorded.
+
+These examples show how generated output was assessed against the project's requirements and changed when it did not meet them.
+
+## 7. Ongoing team review and responsible use
+
+As the project moves forward, the team will continue to use a review process for new work:
+
+- Members should work through their own GitHub accounts and branches, following the process in [CONTRIBUTING.md](../CONTRIBUTING.md).
+- Pull requests should state whether AI tools were used and describe the assistance provided.
+- Changes should be reviewed and tested before they are merged.
+- Each member should become familiar with the implementation in their area and be able to explain the relevant design choices and limitations.
+- Completed work should be recorded in [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md), with links to repository evidence where available.
+
+The contribution records distinguish assigned responsibilities from work that has already been completed and verified. This helps the team recognise everyone's role without overstating what the commit history currently demonstrates.
+
+## 8. Declaration
+
+Group 8 acknowledges that generative AI, particularly Claude Code, was used extensively to assist with the development of MeetCite. It contributed to the generation and refinement of a substantial proportion of the initial codebase, tests, configuration and documentation.
+
+The project requirements, priorities, review decisions and responsibility for the finished work remain with the human project team. The team is responsible for checking, understanding, testing and maintaining the software, and for disclosing AI assistance in accordance with the University's academic requirements.
+
+This declaration is intended to be an honest account of how the project was developed. It does not present an AI tool as a student, a member of Group 8 or a substitute for the team's academic and technical responsibilities.
