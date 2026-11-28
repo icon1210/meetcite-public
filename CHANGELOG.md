@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add a GitHub Actions summary for each merged pull request and a contribution activity log.
+- Update contributor usernames, repository access notes and issue assignments from current GitHub records.
+
 All notable changes to MeetCite. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [semantic versioning](https://semver.org). Each line from 0.7.0 onwards names its pull request
 and author.

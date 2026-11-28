@@ -15,7 +15,6 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -44,7 +43,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, downloadExport } from "@/lib/api";
 import type { MeetingDetail, MeetingStatus } from "@/lib/types";
 import { useProgress } from "@/lib/useProgress";
-import { formatDate, formatDuration, friendlyModel } from "@/lib/utils";
+import { formatDate, formatDuration } from "@/lib/utils";
 
 function statusFromMeeting(m: MeetingDetail): MeetingStatus {
   return {
@@ -285,10 +284,8 @@ export default function MeetingPage() {
 
           {/* Short AI-generated label (the spec's ethics requirement), with a shortcut to the flagged claims. */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border bg-muted/50 px-4 py-2.5 text-sm">
-            <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
             <span>
-              <strong>AI-generated</strong>
-              {meeting.summary ? ` by ${friendlyModel(meeting.summary.model_used)}` : ""}.{" "}
+              <strong>AI-generated.</strong>{" "}
               {meeting.summary?.configuration === "baseline"
                 ? "This baseline version cites no evidence, so its claims can't be checked."
                 : "Check before sharing."}

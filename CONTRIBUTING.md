@@ -2,13 +2,13 @@
 
 How Group 8 works on MeetCite so that every change is reviewed, tested and **credited to the person who made it**.
 The full step-by-step guide, including the project board, is [docs/DEVELOPMENT_WORKFLOW.md](docs/DEVELOPMENT_WORKFLOW.md).
-Who owns what is in [docs/TEAM_RESPONSIBILITIES.md](docs/TEAM_RESPONSIBILITIES.md).
+See [team responsibilities](docs/TEAM_RESPONSIBILITIES.md) for roles and [contribution activity](docs/CONTRIBUTION_ACTIVITY.md) for merged work. GitHub Actions adds a summary when a PR is merged.
 
 ## Rules
 
 1. **Use your own GitHub account**, with your own name and email in Git. Never commit for someone else, and never
    change author names or dates.
-2. **Every change goes through a pull request.** `main` is protected: one approval and passing CI are needed.
+2. **Use a pull request for each change.** Ask a teammate to review it and wait for the relevant CI checks before merging. GitHub does not currently enforce this on `main`, so the team needs to follow the process manually.
 3. **Start from an issue.** It must have an owner, a description and completion criteria (use the issue templates).
    Link it in the pull request with "Closes #N".
 4. **One topic per pull request.** Small pull requests get reviewed faster.

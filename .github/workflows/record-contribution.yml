@@ -1,0 +1,33 @@
+name: Show merged contribution
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  record:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add contribution card to the run summary
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MERGED_AT: ${{ github.event.pull_request.merged_at }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          {
+            echo "## MeetCite contribution merged"
+            echo
+            printf '%s\n' "- **Contributor:** [@${PR_AUTHOR}](https://github.com/${PR_AUTHOR})"
+            printf '%s\n' "- **Pull request:** [#${PR_NUMBER}: ${PR_TITLE}](${PR_URL})"
+            printf '%s\n' "- **Merged:** ${MERGED_AT}"
+            echo
+            printf 'This card records the pull request author and links the merged change. See [Team contributions](https://github.com/%s/blob/%s/docs/TEAM_CONTRIBUTIONS.md) for project context.\n' "$GITHUB_REPOSITORY" "$DEFAULT_BRANCH"
+          } >> "$GITHUB_STEP_SUMMARY"

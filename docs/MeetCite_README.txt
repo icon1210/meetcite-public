@@ -111,8 +111,7 @@ Research question:
                              PDF/Word/text exports, follow-up email and calendar reminders,
                              the ethics application, user guide and usability study.
 
-Detailed responsibilities, deliverables and the 15-week plan are in the group's task
-allocation document (MeetCite_Task_Allocation).
+These are the team's agreed roles, not a list of finished tasks. See CONTRIBUTORS.md, docs/TEAM_CONTRIBUTIONS.md and docs/CONTRIBUTION_ACTIVITY.md for work recorded in GitHub. GitHub Actions adds a summary when a pull request is merged. This plain-text guide was last updated 20 October 2026; see README.md for the current product details.
 
 
 ===============================================================================================
