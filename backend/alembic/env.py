@@ -17,10 +17,26 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    sqlite = engine.dialect.name == "sqlite"
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        if sqlite:
+            # On SQLite, batch_alter_table rebuilds a table (copy, DROP, rename). With foreign keys on
+            # (app/db.py turns them on for every connection), dropping the old meetings table fires
+            # ON DELETE CASCADE and empties every table that belongs to a meeting: transcripts,
+            # speakers, summaries, decisions, action items. Foreign keys are therefore switched off
+            # while migrating, as the Alembic docs advise, and checked afterwards. The PRAGMA has no
+            # effect inside a transaction, so it is sent before the migration transaction starts.
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+            connection.commit()
+        context.configure(connection=connection, target_metadata=target_metadata, render_as_batch=sqlite)
         with context.begin_transaction():
             context.run_migrations()
+        if sqlite:
+            broken = connection.exec_driver_sql("PRAGMA foreign_key_check").fetchall()
+            connection.exec_driver_sql("PRAGMA foreign_keys=ON")
+            connection.commit()
+            if broken:
+                raise RuntimeError(f"Migration left {len(broken)} rows pointing at missing parents: {broken[:5]}")
 
 
 if context.is_offline_mode():

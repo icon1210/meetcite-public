@@ -320,12 +320,32 @@ def export(meeting_id: int, user: CurrentUser, db: DB, format: Literal["pdf", "d
     if meeting.status != "completed":
         raise HTTPException(status.HTTP_409_CONFLICT, "The meeting has not finished processing.")
     render, media_type = EXPORTERS[format]
-    safe_title = "".join(c if c.isalnum() or c in " -_" else "_" for c in meeting.title).strip() or "meeting"
     return Response(
         content=render(build_minutes(meeting)),
         media_type=media_type,
-        headers={"Content-Disposition": f'attachment; filename="{safe_title} - minutes.{format}"'},
+        headers={"Content-Disposition": attachment_header(meeting.title, f" - minutes.{format}")},
     )
+
+
+def attachment_header(title: str, suffix: str) -> str:
+    """Content-Disposition for a download whose name may be in any language (RFC 6266 / RFC 5987).
+
+    HTTP headers can only carry Latin-1, so a title such as "Ìpàdé Ọjọ́ Ajé" used to crash the export
+    with a server error. Browsers use the UTF-8 ``filename*``; ``filename`` is a plain-ASCII fallback.
+    """
+    import unicodedata
+    from urllib.parse import quote
+
+    # Keep letters, digits and combining marks (Yoruba tone marks such as the accent on "ọ́").
+    safe_title = (
+        "".join(
+            c if c.isalnum() or c in " -_" or unicodedata.category(c).startswith("M") else "_" for c in title
+        ).strip()
+        or "meeting"
+    )
+    ascii_title = unicodedata.normalize("NFKD", safe_title).encode("ascii", "ignore").decode("ascii").strip()
+    ascii_title = ascii_title or "meeting"
+    return f"attachment; filename=\"{ascii_title}{suffix}\"; filename*=UTF-8''{quote(safe_title + suffix, safe='')}"
 
 
 @router.get("/{meeting_id}/media")

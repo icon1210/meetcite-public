@@ -214,6 +214,19 @@ export function uploadMeeting(
   });
 }
 
+/** File name from a Content-Disposition header: the UTF-8 `filename*` (any language) first, then `filename`. */
+export function exportFilename(disposition: string, format: string): string {
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded.trim());
+    } catch {
+      // malformed encoding: fall back to the plain name
+    }
+  }
+  return /filename="([^"]+)"/.exec(disposition)?.[1] ?? `minutes.${format}`;
+}
+
 /** Downloads an export with the auth header, then saves it via a temporary link. */
 export async function downloadExport(id: number, format: "pdf" | "docx" | "txt"): Promise<void> {
   const token = tokenStore.get();
@@ -226,7 +239,7 @@ export async function downloadExport(id: number, format: "pdf" | "docx" | "txt")
   }
   const blob = await res.blob();
   const disposition = res.headers.get("Content-Disposition") ?? "";
-  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `minutes.${format}`;
+  const filename = exportFilename(disposition, format);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

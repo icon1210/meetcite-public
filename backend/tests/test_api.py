@@ -155,6 +155,26 @@ def test_exports(client: TestClient, auth: dict[str, str]) -> None:
     assert pdf.content[:4] == b"%PDF"
 
 
+def test_exports_with_titles_in_any_language(client: TestClient, auth: dict[str, str]) -> None:
+    """Yoruba, Igbo or accented titles used to crash every export (HTTP headers only carry Latin-1)."""
+    from urllib.parse import unquote
+
+    for title in ("Ìpàdé Ọjọ́ Ajé", "Nzukọ ndị ọrụ", "Réunion d'équipe – £5,000"):
+        mid = upload(client, auth, title=title)["id"]
+        for fmt in ("txt", "docx", "pdf"):
+            resp = client.get(f"/api/meetings/{mid}/export?format={fmt}", headers=auth)
+            assert resp.status_code == 200, (title, fmt)
+            disposition = resp.headers["content-disposition"]
+            disposition.encode("ascii")  # the header itself is plain ASCII
+            assert unquote(disposition.split("filename*=UTF-8''")[1]).endswith(f" - minutes.{fmt}")
+        txt = client.get(f"/api/meetings/{mid}/export?format=txt", headers=auth).content.decode("utf-8")
+        assert title in txt
+    yoruba = upload(client, auth, title="Ìpàdé Ọjọ́ Ajé")["id"]
+    header = client.get(f"/api/meetings/{yoruba}/export?format=txt", headers=auth).headers["content-disposition"]
+    assert unquote(header.split("filename*=UTF-8''")[1]) == "Ìpàdé Ọjọ́ Ajé - minutes.txt"
+    assert 'filename="Ipade Ojo Aje - minutes.txt"' in header
+
+
 def test_regenerate_and_ask(client: TestClient, auth: dict[str, str]) -> None:
     mid = upload(client, auth)["id"]
     resp = client.post(f"/api/meetings/{mid}/regenerate", headers=auth, json={"model": "bart"})
