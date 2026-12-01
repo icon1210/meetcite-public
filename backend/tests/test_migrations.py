@@ -115,3 +115,17 @@ def test_foreign_keys_back_on_after_migrating(migrated_db: tuple[Config, Path]) 
     command.upgrade(cfg, "head")
     with appdb.engine.connect() as conn:
         assert conn.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+
+
+def test_sqlite_uses_write_ahead_logging(migrated_db: tuple[Config, Path]) -> None:
+    """Without WAL, 30 users uploading at once got 'database is locked' (load test, 1 December 2026)."""
+    import app.db as appdb
+
+    cfg, path = migrated_db
+    command.upgrade(cfg, "head")
+    with appdb.engine.connect() as conn:
+        assert conn.exec_driver_sql("PRAGMA journal_mode").scalar() == "wal"
+        assert conn.exec_driver_sql("PRAGMA synchronous").scalar() == 1  # NORMAL
+    con = sqlite3.connect(path)  # WAL is stored in the file, so other tools (backups) see it too
+    assert con.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    con.close()
