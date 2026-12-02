@@ -12,16 +12,50 @@ export interface RecorderOptions {
 export class RecorderError extends Error {}
 
 function pickMimeType(): string {
-  const options = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+  // Safari (iPhone, iPad, Mac) records MP4/AAC only; the others record WebM or Ogg with Opus.
+  const options = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
   return options.find((t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t)) ?? "";
 }
 
-export function recordingSupported(): { ok: boolean; callAudio: boolean; reason?: string } {
-  const md = typeof navigator !== "undefined" ? navigator.mediaDevices : undefined;
+/** File extension for a recording, from its MIME type. The server accepts .m4a and .webm (FFmpeg reads the content). */
+export function recordingExtension(mimeType: string): "m4a" | "webm" {
+  return /mp4|aac|m4a/i.test(mimeType) ? "m4a" : "webm";
+}
+
+type NavigatorLike = Pick<Navigator, "userAgent" | "maxTouchPoints"> & {
+  userAgentData?: { mobile?: boolean };
+  mediaDevices?: Partial<MediaDevices>;
+};
+
+/** Phones and tablets, including iPads that report themselves as a Mac. */
+export function isMobileDevice(nav: NavigatorLike = navigator): boolean {
+  if (nav.userAgentData?.mobile) return true;
+  const ua = nav.userAgent ?? "";
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+  return /Macintosh/.test(ua) && (nav.maxTouchPoints ?? 0) > 1;
+}
+
+export function recordingSupported(
+  nav: NavigatorLike | undefined = typeof navigator !== "undefined" ? navigator : undefined,
+): {
+  ok: boolean;
+  callAudio: boolean;
+  mobile: boolean;
+  reason?: string;
+} {
+  const md = nav?.mediaDevices;
+  const mobile = nav ? isMobileDevice(nav) : false;
   if (!md?.getUserMedia || typeof MediaRecorder === "undefined") {
-    return { ok: false, callAudio: false, reason: "This browser cannot record audio. Use Chrome or Edge." };
+    return {
+      ok: false,
+      callAudio: false,
+      mobile,
+      reason: "This browser cannot record audio. Use Chrome, Edge or Safari.",
+    };
   }
-  return { ok: true, callAudio: typeof md.getDisplayMedia === "function" };
+  // Mobile browsers can't share another app's audio: Android Chrome exposes getDisplayMedia but
+  // refuses it, so offering it there only leads to a Start button that seems to do nothing.
+  return { ok: true, callAudio: typeof md.getDisplayMedia === "function" && !mobile, mobile };
 }
 
 /**
@@ -125,10 +159,12 @@ export function useRecorder(maxSeconds: number, onPcm?: (chunk: Int16Array) => v
         const name = (err as DOMException)?.name;
         throw new RecorderError(
           name === "NotAllowedError"
-            ? "Permission was refused. Allow microphone or screen sharing in the browser and try again."
+            ? `Permission was refused. Allow ${callAudio ? "microphone and screen sharing" : "the microphone"} in the browser settings and try again.`
             : name === "NotFoundError"
               ? "No microphone was found."
-              : `Could not start recording: ${(err as Error).message}`,
+              : name === "NotSupportedError" || err instanceof TypeError
+                ? 'This device can\'t share screen audio. Untick "Other participants" and record with the microphone.'
+                : `Could not start recording: ${(err as Error).message}`,
         );
       }
       streamsRef.current = streams;
@@ -136,6 +172,9 @@ export function useRecorder(maxSeconds: number, onPcm?: (chunk: Int16Array) => v
       // Mix all sources into one track.
       const ctx = new AudioContext();
       ctxRef.current = ctx;
+      // Safari (and some Android browsers) create the context suspended once the click's permission
+      // prompts have passed; a suspended context records silence.
+      if (ctx.state === "suspended") await ctx.resume().catch(() => undefined);
       const dest = ctx.createMediaStreamDestination();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;

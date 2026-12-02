@@ -11,7 +11,7 @@ import { Input, Label } from "@/components/ui/form";
 import { Card, ProgressBar, Spinner } from "@/components/ui/misc";
 import { api, uploadMeeting } from "@/lib/api";
 import { useLiveCaptions } from "@/lib/useLiveCaptions";
-import { recordingSupported, RecorderError, useRecorder } from "@/lib/useRecorder";
+import { recordingExtension, recordingSupported, RecorderError, useRecorder } from "@/lib/useRecorder";
 import { formatTimestamp } from "@/lib/utils";
 
 /**
@@ -105,7 +105,8 @@ export default function RecordPage() {
     setError(undefined);
     setProgress(0);
     const name = (title.trim() || `Recording ${new Date().toLocaleString()}`).slice(0, 200);
-    const file = new File([recorder.blob], `${name.replace(/[^\w\- ]+/g, "_")}.webm`, { type: "audio/webm" });
+    const type = recorder.blob.type || "audio/webm";
+    const file = new File([recorder.blob], `${name.replace(/[^\w\- ]+/g, "_")}.${recordingExtension(type)}`, { type });
     try {
       const meeting = await uploadMeeting(
         { file, title: name, model: config.data?.default_summarizer ?? "llm", source: "browser", seriesId },
@@ -125,7 +126,9 @@ export default function RecordPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Record a meeting</h1>
           <p className="text-sm text-muted-foreground">
-            Capture a Teams, Zoom or Google Meet call running on this computer, without installing anything.
+            {support.mobile
+              ? "Record a meeting in the room with your phone's microphone, without installing anything."
+              : "Capture a Teams, Zoom or Google Meet call running on this computer, without installing anything."}
           </p>
         </div>
         <BuddyWithMessage
@@ -160,10 +163,22 @@ export default function RecordPage() {
                 disabled={!support.callAudio}
                 onChange={(e) => setCallAudio(e.target.checked)}
               />
-              <span>
+              <span className={support.callAudio ? undefined : "text-muted-foreground"}>
                 <MonitorSpeaker className="mr-1 inline size-4" aria-hidden />
-                <strong>Other participants</strong>: you will be asked to share the meeting tab or your screen. Turn on{" "}
-                <em>"Share tab audio"</em> or <em>"Share system audio"</em>.
+                <strong>Other participants</strong>:{" "}
+                {support.callAudio ? (
+                  <>
+                    you will be asked to share the meeting tab or your screen. Turn on <em>"Share tab audio"</em> or{" "}
+                    <em>"Share system audio"</em>.
+                  </>
+                ) : support.mobile ? (
+                  <>
+                    not available on phones and tablets, which can't share another app's audio. For an online call,
+                    record on a computer. In a room, the microphone below picks up everyone nearby.
+                  </>
+                ) : (
+                  <>this browser can't share screen audio. Use Chrome or Edge on a computer.</>
+                )}
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">
@@ -175,12 +190,14 @@ export default function RecordPage() {
               />
               <span>
                 <Mic className="mr-1 inline size-4" aria-hidden />
-                <strong>My microphone</strong>: your own voice.
+                <strong>My microphone</strong>:{" "}
+                {support.mobile ? "everyone speaking near this phone." : "your own voice."}
               </span>
             </label>
             <p className="text-xs text-muted-foreground">
-              Works best in Chrome or Edge on Windows, which can share system audio. Other browsers may only share a
-              tab's audio, or none. Use headphones to avoid echo.
+              {support.mobile
+                ? "Place the phone in the middle of the table and keep this page open while recording."
+                : "Works best in Chrome or Edge on Windows, which can share system audio. Other browsers may only share a tab's audio, or none. Use headphones to avoid echo."}
             </p>
           </fieldset>
 
@@ -225,6 +242,12 @@ export default function RecordPage() {
             {recorder.state === "starting" ? <Spinner /> : <Circle className="fill-current" />} Start recording
           </Button>
           {!consent && <p className="text-sm text-muted-foreground">Tick the confirmation above to start.</p>}
+          {/* Also shown here: on a phone, Mindy's bubble at the top of the page is off-screen. */}
+          {error && (
+            <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+              {error}
+            </p>
+          )}
         </Card>
       ) : null}
 
