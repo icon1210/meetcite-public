@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/form";
 import { ProgressBar, Spinner } from "@/components/ui/misc";
 import { api, uploadMeeting } from "@/lib/api";
+import { ACCEPT_ATTR, ACCEPTED, formatSize, normaliseUpload } from "@/lib/uploadFile";
 import { cn } from "@/lib/utils";
-
-const ACCEPTED = [".mp3", ".wav", ".m4a", ".mp4", ".webm"];
 
 function titleFromFile(name: string): string {
   return name
@@ -41,11 +40,11 @@ export default function UploadPage() {
   // Always the evidence-grounded configuration; the plain one (C1) is generated from the Compare tab.
   const chosenModel = config.data?.default_summarizer ?? "llm";
 
-  function pick(f: File | undefined) {
+  function pick(picked: File | undefined) {
     setError(undefined);
-    if (!f) return;
-    const ext = f.name.slice(f.name.lastIndexOf(".")).toLowerCase();
-    if (!ACCEPTED.includes(ext)) {
+    if (!picked) return;
+    const f = normaliseUpload(picked);
+    if (!f) {
       setError(`That file type isn't supported. Use ${ACCEPTED.join(", ")}.`);
       return;
     }
@@ -92,7 +91,7 @@ export default function UploadPage() {
       ? { mood: "writing", message: `Uploading… ${Math.round((progress ?? 0) * 100)}%. Nearly there!` }
       : file
         ? { mood: "idle", message: "Got it! Check the title, then press Upload and process." }
-        : { mood: "idle", message: "Drop a recording here and I'll take care of the rest." };
+        : { mood: "idle", message: "Choose a recording and I'll take care of the rest." };
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -124,7 +123,7 @@ export default function UploadPage() {
               <FileAudio className="size-5 shrink-0 text-primary" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{file.name}</p>
-                <p className="text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB</p>
+                <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
               </div>
               {!uploading && (
                 <Button
@@ -141,7 +140,10 @@ export default function UploadPage() {
           ) : (
             <>
               <UploadCloud className="size-10 text-muted-foreground" aria-hidden />
-              <p className="font-medium">Drag and drop a recording here</p>
+              <p className="font-medium">
+                <span className="sm:hidden">Choose a recording from your phone</span>
+                <span className="max-sm:hidden">Drag and drop a recording here</span>
+              </p>
               <p className="text-sm text-muted-foreground">MP3, WAV, M4A, MP4 or WEBM · up to {maxMb} MB</p>
             </>
           )}
@@ -151,7 +153,7 @@ export default function UploadPage() {
           <input
             ref={inputRef}
             type="file"
-            accept={ACCEPTED.join(",")}
+            accept={ACCEPT_ATTR}
             className="sr-only"
             tabIndex={-1}
             aria-hidden
@@ -160,6 +162,12 @@ export default function UploadPage() {
               e.target.value = "";
             }}
           />
+          {/* Also shown here: on a phone, Mindy's bubble at the top of the page is off-screen. */}
+          {error && !uploading && !file && (
+            <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+              {error}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
@@ -202,7 +210,7 @@ export default function UploadPage() {
           <Input
             id="names-file"
             type="file"
-            accept=".vtt"
+            accept=".vtt,text/vtt"
             disabled={uploading}
             aria-describedby="names-help"
             className="h-auto py-1.5 file:mr-3 file:rounded file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm"
@@ -224,6 +232,11 @@ export default function UploadPage() {
           </div>
         )}
 
+        {error && !uploading && file && (
+          <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+            {error}
+          </p>
+        )}
         <Button type="submit" size="lg" disabled={uploading || !file} className="w-full sm:w-auto">
           {uploading && <Spinner />} Upload and process
         </Button>

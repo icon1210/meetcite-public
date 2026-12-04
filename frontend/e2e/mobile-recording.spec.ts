@@ -116,3 +116,94 @@ for (const [label, size] of [
     });
   });
 }
+
+test.describe("Upload on a phone", () => {
+  test.use({ ...phone("Pixel 7") });
+  test("the header Upload icon, the file picker, errors and the upload all work", async ({ page }) => {
+    await signUp(page, "Upload Tester");
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Upload" }).click();
+    await expect(page).toHaveURL(/\/upload$/);
+    await expect(page.getByText("Choose a recording from your phone")).toBeVisible();
+
+    // "Choose a file" opens the phone's file picker.
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Choose a file" }).click();
+    const picker = await chooser;
+
+    // An unsupported file: the error appears beside the button, on screen.
+    await picker.setFiles({ name: "voice-note.ogg", mimeType: "audio/ogg", buffer: Buffer.from("OggS") });
+    const alert = page.locator("form [role=alert]");
+    await expect(alert).toContainText("isn't supported");
+    await expect(alert).toBeInViewport();
+
+    // A recording handed over without an extension, as some phones do, is accepted and named.
+    const again = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Choose a file" }).click();
+    await (await again).setFiles({ name: "1000012345", mimeType: "audio/mp4", buffer: Buffer.from("ID3 sample") });
+    await expect(page.getByText("1000012345.m4a")).toBeVisible();
+    await expect(page.getByText("1 KB")).toBeVisible();
+    await expect(page.getByLabel("Meeting title")).toHaveValue("1000012345");
+    await page.getByLabel("Meeting title").fill("Phone upload");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `${OUT}/upload-phone.png`, fullPage: true });
+
+    await page.getByRole("button", { name: "Upload and process" }).click();
+    await expect(page.getByRole("tab", { name: /Summary/ })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole("heading", { name: "Phone upload" })).toBeVisible();
+  });
+});
+
+test.describe("Every screen on a phone", () => {
+  test.use({ ...phone("Pixel 7") });
+  test("no page errors, no sideways scrolling, every meeting tab opens", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
+    page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${m.text()}`));
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    const wide: string[] = [];
+
+    await page.goto("/welcome");
+    if (!(await fits())) wide.push("landing");
+    await signUp(page, "Sweep Tester");
+
+    // A series with one meeting, so the series page and memory tab have content.
+    await page.getByRole("button", { name: "New series" }).click();
+    await page.getByLabel("New series name").fill("Weekly sync");
+    await page.getByRole("button", { name: "Create", exact: true }).click();
+    await page.getByRole("link", { name: "Add a meeting" }).click();
+    await page.locator('input[type="file"][accept^=".mp3"]').setInputFiles({
+      name: "sync.mp3",
+      mimeType: "audio/mpeg",
+      buffer: Buffer.from("ID3 sample"),
+    });
+    await page.getByLabel("Agenda (optional)").fill("Launch date\nBudget");
+    await page.getByRole("button", { name: "Upload and process" }).click();
+    await expect(page.getByRole("tab", { name: /Summary/ })).toBeVisible({ timeout: 60_000 });
+    const meetingUrl = page.url();
+
+    const tabs = page.getByRole("tab");
+    const count = await tabs.count();
+    for (let i = 0; i < count; i++) {
+      const tab = tabs.nth(i);
+      const name = (await tab.textContent())?.trim() ?? `tab ${i}`;
+      await tab.scrollIntoViewIfNeeded();
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await page.waitForTimeout(300);
+      if (!(await fits())) wide.push(`meeting tab ${name}`);
+    }
+    for (const path of ["/", "/upload", "/record"]) {
+      await page.goto(path);
+      await page.waitForTimeout(500);
+      if (!(await fits())) wide.push(path);
+    }
+    await page.goto(meetingUrl);
+    await page.getByRole("tab", { name: /Series memory/ }).click();
+    await page.getByRole("link", { name: "Open series" }).click();
+    await expect(page.getByRole("heading", { name: /Weekly sync/ })).toBeVisible();
+    if (!(await fits())) wide.push("series page");
+
+    expect(wide, "pages that scroll sideways").toEqual([]);
+    expect(errors, "errors on the page").toEqual([]);
+  });
+});

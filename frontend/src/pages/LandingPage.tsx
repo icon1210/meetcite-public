@@ -679,6 +679,9 @@ const PRIVACY: { Icon: typeof Lock; title: string; text: string }[] = [
 ];
 
 /** Group 8, with each member's role from the group's task allocation. */
+// React 18 only passes the lowercase attribute through to the image (fetchPriority is React 19 spelling).
+const HIGH_PRIORITY = { fetchpriority: "high" } as Record<string, string>;
+
 const TEAM: { name: string; role: string }[] = [
   { name: "Oguanya Kenneth Ifeanyi", role: "Group Lead · Database, accounts and data protection" },
   { name: "Olayinka Williams Ajibola", role: "Project Design Lead · System architecture, AI pipeline and UI/UX" },
@@ -840,7 +843,7 @@ export default function LandingPage() {
         <section className="lp-hero lp-dark" aria-labelledby="hero-title">
           <div className="lp-photo" aria-hidden>
             {/* Photo by Julia Lopez on Unsplash (Unsplash License), credited in the footer. */}
-            <img src={`${import.meta.env.BASE_URL}hero-woman-laptop.jpg`} alt="" fetchPriority="high" />
+            <img src={`${import.meta.env.BASE_URL}hero-woman-laptop.jpg`} alt="" {...HIGH_PRIORITY} />
           </div>
           <div className="lp-aurora" aria-hidden>
             <span />
