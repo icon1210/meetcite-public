@@ -75,3 +75,44 @@ test.describe("iPhone screen and user agent (in Chromium)", () => {
     await recordOnPhone(page, "iphone");
   });
 });
+
+// Every way to reach recording works on a phone, and the header fits on the narrowest phones.
+for (const [label, size] of [
+  ["320 px phone", { width: 320, height: 640 }],
+  ["Pixel 7", devices["Pixel 7"].viewport],
+] as const) {
+  test.describe(`Record buttons on a ${label}`, () => {
+    test.use({ ...phone("Pixel 7"), viewport: size });
+    test("the header Record icon and the home page Record button open the Record page", async ({ page }) => {
+      await signUp(page, `Buttons ${label}`);
+      const header = page.getByRole("navigation", { name: "Main" });
+      const headerRecord = header.getByRole("link", { name: "Record" });
+
+      // The header fits, and its Record and Upload icons are a comfortable size to tap.
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+      expect(await fits()).toBe(true);
+      for (const name of ["Record", "Upload"]) {
+        const box = await header.getByRole("link", { name }).boundingBox();
+        expect(box && box.width >= 36 && box.height >= 36).toBe(true);
+        expect(box && box.x + box.width <= size.width).toBe(true);
+      }
+      await page.screenshot({ path: `${OUT}/buttons-${size.width}-home.png` });
+
+      // From the home page's big button.
+      await page.getByRole("main").getByRole("link", { name: "Record" }).first().click();
+      await expect(page).toHaveURL(/\/record$/);
+      await expect(page.getByRole("heading", { name: "Record a meeting" })).toBeVisible();
+
+      // From the header, on other pages.
+      for (const path of ["/", "/upload"]) {
+        await page.goto(path);
+        await headerRecord.click();
+        await expect(page).toHaveURL(/\/record$/);
+        await expect(page.getByRole("heading", { name: "Record a meeting" })).toBeVisible();
+      }
+      await header.getByRole("link", { name: "Upload" }).click();
+      await expect(page).toHaveURL(/\/upload$/);
+      expect(await fits()).toBe(true);
+    });
+  });
+}
