@@ -64,7 +64,12 @@ export default function RecordPage() {
                   ? { mood: "thinking", message: "It's very quiet… is the meeting audio shared?" }
                   : { mood: "listening", message: "I'm listening… keep talking!" }
                 : recorder.state === "starting"
-                  ? { mood: "thinking", message: "Choose what to share and I'll start listening." }
+                  ? {
+                      mood: "thinking",
+                      message: callAudio
+                        ? "Choose what to share and I'll start listening."
+                        : "Allow the microphone and I'll start listening.",
+                    }
                   : { mood: "idle", message: consent ? "Ready when you are!" : "Tick the consent box to begin." };
 
   // A visible indicator in the browser tab too, and a warning before leaving mid-recording.
@@ -79,6 +84,26 @@ export default function RecordPage() {
       window.removeEventListener("beforeunload", warn);
     };
   }, [recording, recorder.elapsed]);
+
+  // Keep the screen awake while recording: on a phone a locked screen pauses the page, which stops
+  // the recording. The browser drops the lock when the page is hidden, so take it again on return.
+  useEffect(() => {
+    if (!recording || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    const take = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock
+        .request("screen")
+        .then((l) => (lock = l))
+        .catch(() => undefined); // refused (e.g. battery saver): recording carries on
+    };
+    take();
+    document.addEventListener("visibilitychange", take);
+    return () => {
+      document.removeEventListener("visibilitychange", take);
+      void lock?.release().catch(() => undefined);
+    };
+  }, [recording]);
 
   // Live captions end with the recording.
   const { stop: stopLive } = live;
@@ -265,7 +290,9 @@ export default function RecordPage() {
             <ProgressBar value={Math.min(100, recorder.level * 140)} label="Sound level" />
           </div>
           <p className="text-sm text-muted-foreground">
-            Keep this tab open. Recording stops when you press Stop or stop sharing.
+            {support.mobile
+              ? "Keep this page open; the screen stays on while recording. Switching apps or locking the phone may stop the recording."
+              : "Keep this tab open. Recording stops when you press Stop or stop sharing."}
           </p>
           <Button variant="destructive" size="lg" onClick={recorder.stop}>
             <Square className="fill-current" /> Stop recording
@@ -280,8 +307,10 @@ export default function RecordPage() {
       {recorder.state === "stopped" && recorder.blob && (
         <Card className="space-y-4 p-5">
           <h2 className="font-semibold">
-            Recording finished · {formatTimestamp(recorder.elapsed)} · {(recorder.blob.size / 1024 / 1024).toFixed(1)}{" "}
-            MB
+            Recording finished · {formatTimestamp(recorder.elapsed)} ·{" "}
+            {recorder.blob.size < 1024 * 1024
+              ? `${Math.max(1, Math.round(recorder.blob.size / 1024))} KB`
+              : `${(recorder.blob.size / 1024 / 1024).toFixed(1)} MB`}
           </h2>
           {previewUrl && <audio controls src={previewUrl} className="w-full" aria-label="Listen to the recording" />}
           <div className="space-y-1.5">
