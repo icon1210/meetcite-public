@@ -77,7 +77,8 @@ function SoundToggle() {
   );
 }
 
-export function Logo() {
+/** `compact`: on phone-width screens show only the mark, so the app's header has room for its buttons. */
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2 text-lg font-semibold tracking-tight">
       <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
@@ -89,7 +90,7 @@ export function Logo() {
           <rect x="22" y="11" width="3" height="10" rx="1.5" />
         </g>
       </svg>
-      MeetCite
+      <span className={compact ? "max-sm:sr-only" : undefined}>MeetCite</span>
     </span>
   );
 }
@@ -125,7 +126,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className="h-1 bg-gradient-to-r from-orange-500 via-rose-500 to-fuchsia-500" aria-hidden />
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4">
           <Link to="/" aria-label="MeetCite home">
-            <Logo />
+            <Logo compact />
           </Link>
           <nav className="flex items-center gap-1" aria-label="Main">
             <Button asChild size="sm" variant="ghost">
@@ -133,14 +134,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <Home /> <span className="hidden md:inline">Home</span>
               </Link>
             </Button>
-            <Button asChild size="sm" className="hidden sm:inline-flex">
+            {/* On phones these shrink to icons; the label stays for screen readers. */}
+            <Button asChild size="sm" className="max-sm:h-9 max-sm:w-9 max-sm:px-0">
               <Link to="/upload">
-                <Plus /> Upload
+                <Plus /> <span className="max-sm:sr-only">Upload</span>
               </Link>
             </Button>
-            <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
+            <Button asChild size="sm" variant="outline" className="max-sm:h-9 max-sm:w-9 max-sm:px-0">
               <Link to="/record">
-                <Circle className="fill-red-600 text-red-600" /> Record
+                <Circle className="fill-red-600 text-red-600" /> <span className="max-sm:sr-only">Record</span>
               </Link>
             </Button>
             <SoundToggle />
