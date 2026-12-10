@@ -1,15 +1,15 @@
 """MeetCite API entry point.
 
 Run locally with:  uvicorn app.main:app --reload
-Interactive API documentation is served at /docs.
+Interactive API documentation is served at /docs (outside production, or with API_DOCS=true).
 """
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
@@ -71,7 +71,31 @@ app = FastAPI(
     description="AI-powered meeting transcription and summarization.",
     version="1.0.0",
     lifespan=lifespan,
+    docs_url="/docs" if settings.show_api_docs else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if settings.show_api_docs else None,
 )
+
+# Security headers on every API response, so they apply even without the nginx front end.
+# API answers are data, never pages: nothing in them may run, load or be framed.
+API_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "same-origin",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        for name, value in API_SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

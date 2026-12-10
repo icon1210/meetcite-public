@@ -6,14 +6,8 @@
     <meta name="description" content="MeetCite turns meeting recordings into transcripts, summaries and action items." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>MeetCite</title>
-    <script>
-      // Apply the saved theme before first paint to avoid a flash of the wrong colours.
-      try {
-        const t = localStorage.getItem("meetcite-theme");
-        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches))
-          document.documentElement.classList.add("dark");
-      } catch {}
-    </script>
+    <!-- Apply the saved theme before first paint (a file, not inline, so the CSP can forbid inline scripts). -->
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

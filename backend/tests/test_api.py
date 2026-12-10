@@ -90,6 +90,31 @@ def test_exports_include_detailed_sections(client: TestClient, auth: dict[str, s
     assert "Fact-check:" in txt and "[NOT supported by the transcript]" in txt
 
 
+def test_exports_show_where_each_point_comes_from(client: TestClient, auth: dict[str, str]) -> None:
+    """Every key point, decision and action carries the transcript time it was taken from (was 0 of 4)."""
+    import re
+
+    mid = upload(client, auth)["id"]
+    detail = client.get(f"/api/meetings/{mid}", headers=auth).json()
+    txt = client.get(f"/api/meetings/{mid}/export?format=txt", headers=auth).text
+    for point in detail["summary"]["points"]:
+        line = next(line for line in txt.splitlines() if line.startswith(f"- {point['text']}"))
+        if point["source_segment_ids"]:
+            assert re.search(r"\[source: \d\d:\d\d:\d\d", line), line
+        else:
+            assert "[no source in the transcript]" in line or "[written by the user]" in line
+    for decision in detail["decisions"]:
+        assert re.search(re.escape(decision["text"]) + r".*\[(source: \d|no source|written by)", txt)
+
+
+def test_pdf_without_unicode_font_keeps_readable_titles() -> None:
+    from app.export import to_latin1
+
+    assert to_latin1("Ìpàdé Ọjọ́ Ajé") == "Ìpàdé Ojo Ajé"  # Ì à é are in Latin-1; ọ and the extra accent are not
+    assert to_latin1("Budget review – Q4 (draft)") == "Budget review - Q4 (draft)"
+    assert to_latin1("Réunion: naïve café & £5,000") == "Réunion: naïve café & £5,000"  # Latin-1 kept as is
+
+
 def test_rejects_unsupported_file_type(client: TestClient, auth: dict[str, str]) -> None:
     resp = client.post(
         "/api/meetings", headers=auth, files={"file": ("notes.exe", b"MZ...", "application/x-msdownload")}
@@ -231,3 +256,19 @@ def test_progress_websocket_rejects_other_users(client: TestClient) -> None:
             raise AssertionError("another user's token must not receive progress")
         except WebSocketDisconnect as exc:
             assert exc.code == 4404
+
+
+def test_api_responses_carry_security_headers(client: TestClient) -> None:
+    resp = client.get("/api/health")
+    assert resp.headers["x-content-type-options"] == "nosniff"
+    assert resp.headers["x-frame-options"] == "DENY"
+    assert "default-src 'none'" in resp.headers["content-security-policy"]
+    assert "microphone=()" in resp.headers["permissions-policy"]
+
+
+def test_api_docs_hidden_in_production() -> None:
+    from app.config import Settings
+
+    assert Settings(environment="production").show_api_docs is False
+    assert Settings(environment="production", api_docs=True).show_api_docs is True
+    assert Settings(environment="development").show_api_docs is True

@@ -27,6 +27,13 @@ class Settings(BaseSettings):
     # When set, creating an account requires this code. Use it on a public server so strangers
     # cannot sign up and spend your AI credits. Leave empty for open sign-up.
     registration_code: str | None = None
+    # Interactive API documentation at /docs. Off by default in production so the full API map
+    # is not public; set API_DOCS=true to turn it on.
+    api_docs: bool | None = None
+
+    @property
+    def show_api_docs(self) -> bool:
+        return self.api_docs if self.api_docs is not None else self.environment != "production"
 
     # --- Storage ----------------------------------------------------------
     # SQLite is used for quick local development; Docker Compose sets a PostgreSQL URL.

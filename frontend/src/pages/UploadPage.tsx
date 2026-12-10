@@ -157,6 +157,7 @@ export default function UploadPage() {
             className="sr-only"
             tabIndex={-1}
             aria-hidden
+            aria-label="Choose a recording"
             onChange={(e) => {
               pick(e.target.files?.[0]);
               e.target.value = "";

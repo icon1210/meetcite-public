@@ -1,9 +1,9 @@
 # API image: FastAPI + WeasyPrint. No GPU needed here.
 FROM python:3.11-slim
 
-# WeasyPrint needs Pango for PDF export; FFmpeg reads uploads (in cloud mode the API also runs the jobs).
+# WeasyPrint needs Pango for PDF export, and DejaVu fonts for Yoruba, Igbo and Hausa letters; FFmpeg reads uploads (in cloud mode the API also runs the jobs).
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 ffmpeg \
+    && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
