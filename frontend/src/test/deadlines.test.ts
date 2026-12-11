@@ -1,4 +1,4 @@
-import { buildIcs, dueLabel, parseDeadline } from "@/lib/deadlines";
+import { buildIcs, dueLabel, foldIcsLine, parseDeadline } from "@/lib/deadlines";
 
 // Thursday 8 October 2026
 const MEETING = new Date(2026, 9, 8);
@@ -45,5 +45,30 @@ describe("buildIcs", () => {
     expect(ics).toContain("DTEND;VALUE=DATE:20261009");
     expect(ics).toContain("SUMMARY:Fix bugs\\; then ship");
     expect(ics.startsWith("BEGIN:VCALENDAR")).toBe(true);
+  });
+});
+
+describe("calendar files follow RFC 5545 line rules", () => {
+  const bytes = (s: string) => new TextEncoder().encode(s).length;
+
+  it("folds long lines at 75 bytes and unfolds back to the original", () => {
+    const title = "Fix the upload bugs by Wednesday, so we could launch the following Monday (Speaker 2)";
+    const ics = buildIcs([
+      { uid: "a1", title, description: "From: Planning — café ☕ résumé ".repeat(4), date: MEETING },
+    ]);
+    const lines = ics.split("\r\n");
+    expect(lines.every((l) => bytes(l) <= 75)).toBe(true);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(ics.includes("\n") && /[^\r]\n/.test(ics)).toBe(false); // CRLF only
+    const unfolded = ics.replace(/\r\n /g, "");
+    expect(unfolded).toContain(
+      "SUMMARY:Fix the upload bugs by Wednesday\\, so we could launch the following Monday (Speaker 2)",
+    );
+  });
+
+  it("never splits a multi-byte character", () => {
+    const folded = foldIcsLine("DESCRIPTION:" + "☕".repeat(40));
+    for (const part of folded.split("\r\n")) expect(part).not.toContain("\uFFFD");
+    expect(folded.replace(/\r\n /g, "")).toBe("DESCRIPTION:" + "☕".repeat(40));
   });
 });
