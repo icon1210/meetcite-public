@@ -111,6 +111,30 @@ export interface Reminder {
 }
 
 /** An iCalendar file with one all-day event per reminder (works with Outlook, Google and Apple calendars). */
+/**
+ * RFC 5545 §3.1: content lines longer than 75 octets are folded, each continuation line starting with
+ * a space. Counted in UTF-8 bytes and never splitting a character.
+ */
+export function foldIcsLine(line: string): string {
+  const enc = new TextEncoder();
+  const parts: string[] = [];
+  let current = "";
+  let size = 0;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    const limit = parts.length === 0 ? 75 : 74; // a continuation line's leading space counts too
+    if (size + n > limit) {
+      parts.push(current);
+      current = "";
+      size = 0;
+    }
+    current += ch;
+    size += n;
+  }
+  parts.push(current);
+  return parts.join("\r\n ");
+}
+
 export function buildIcs(reminders: Reminder[]): string {
   const stamp = new Date()
     .toISOString()
@@ -133,13 +157,12 @@ export function buildIcs(reminders: Reminder[]): string {
       "END:VEVENT",
     ].join("\r\n"),
   );
-  return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//MeetCite//Action reminders//EN",
-    ...events,
-    "END:VCALENDAR",
-  ].join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MeetCite//Action reminders//EN", ...events, "END:VCALENDAR"]
+    .join("\r\n")
+    .split("\r\n")
+    .map(foldIcsLine)
+    .join("\r\n")
+    .concat("\r\n"); // every content line, the last included, ends with CRLF
 }
 
 export function downloadFile(name: string, content: string, type: string): void {
