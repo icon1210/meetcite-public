@@ -5,4 +5,4 @@ faster-whisper==1.1.0
 pyannote.audio==3.3.2
 transformers==4.46.3
 sentencepiece==0.2.0
-anthropic>=0.75  # optional cloud comparison only
+anthropic>=2.20.0  # optional cloud comparison only
