@@ -7,6 +7,7 @@ import { LiveCaptions } from "@/components/LiveCaptions";
 import { SeriesSelect } from "@/components/SeriesSelect";
 import { Button } from "@/components/ui/button";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { ProviderChoice, type Provider } from "@/components/ProviderChoice";
 import { Input, Label } from "@/components/ui/form";
 import { Card, ProgressBar, Spinner } from "@/components/ui/misc";
 import { api, uploadMeeting } from "@/lib/api";
@@ -26,6 +27,12 @@ export default function RecordPage() {
   const support = useMemo(recordingSupported, []);
   const live = useLiveCaptions();
   const [liveOn, setLiveOn] = useState(true);
+
+  // Where to process: offered when the server has both its own GPU models and the cloud keys.
+  const providers = config.data?.providers ?? [];
+  const [providerPick, setProvider] = useState<Provider>();
+  const provider: Provider = providerPick ?? (config.data?.ai_provider === "local" ? "local" : "cloud");
+  const providerToSend = providers.length > 1 ? provider : undefined;
   const liveEnabled = Boolean(config.data?.live_available) && liveOn;
   const recorder = useRecorder(config.data?.max_duration_s ?? 7200, liveEnabled ? live.sendAudio : undefined);
 
@@ -134,7 +141,14 @@ export default function RecordPage() {
     const file = new File([recorder.blob], `${name.replace(/[^\w\- ]+/g, "_")}.${recordingExtension(type)}`, { type });
     try {
       const meeting = await uploadMeeting(
-        { file, title: name, model: config.data?.default_summarizer ?? "llm", source: "browser", seriesId },
+        {
+          file,
+          title: name,
+          model: config.data?.default_summarizer ?? "llm",
+          source: "browser",
+          seriesId,
+          provider: providerToSend,
+        },
         setProgress,
       );
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
@@ -317,6 +331,13 @@ export default function RecordPage() {
             <Label htmlFor="rec-series">Meeting series (optional)</Label>
             <SeriesSelect id="rec-series" value={seriesId} onChange={setSeriesId} disabled={progress !== null} />
           </div>
+          <ProviderChoice
+            providers={providers}
+            value={provider}
+            onChange={setProvider}
+            disabled={progress !== null}
+            name="rec-provider"
+          />
           {progress !== null && <ProgressBar value={progress * 100} label="Upload progress" />}
           <div className="flex flex-wrap gap-2">
             <Button onClick={uploadRecording} disabled={progress !== null}>

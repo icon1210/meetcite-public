@@ -180,6 +180,7 @@ export function uploadMeeting(
     namesFile?: File | null;
     seriesId?: number | null;
     agenda?: string;
+    provider?: "local" | "cloud";
   },
   onProgress: (fraction: number) => void,
 ): Promise<MeetingListItem> {
@@ -192,6 +193,7 @@ export function uploadMeeting(
     if (form.namesFile) data.append("names_file", form.namesFile);
     if (form.seriesId) data.append("series_id", String(form.seriesId));
     if (form.agenda?.trim()) data.append("agenda", form.agenda.trim());
+    if (form.provider) data.append("provider", form.provider);
     const xhr = new XMLHttpRequest();
     xhr.open("POST", apiUrl("/api/meetings"));
     const token = tokenStore.get();

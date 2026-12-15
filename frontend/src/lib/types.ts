@@ -299,6 +299,8 @@ export interface AppConfig {
   signup_code_required: boolean;
   /** Live captions while recording (cloud mode only). */
   live_available: boolean;
+  /** Where a meeting can be processed; with both, the user picks one per meeting. */
+  providers?: ("local" | "cloud")[];
 }
 
 export interface AskResponse {

@@ -92,6 +92,12 @@ def _load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def meeting_settings(settings: Settings, meeting: Meeting) -> Settings:
+    """Settings for this meeting: the provider chosen at upload (or recorded earlier), if this server offers it."""
+    chosen = (meeting.job.configuration or {}).get("ai_provider") if meeting.job else None
+    return settings.for_provider(chosen) if chosen in settings.available_providers else settings
+
+
 def run_pipeline(meeting_id: int) -> None:
     """Entry point used by both the Celery task and the in-process thread runner."""
     settings = get_settings()
@@ -101,6 +107,7 @@ def run_pipeline(meeting_id: int) -> None:
         if meeting is None or meeting.job is None:
             log.warning("Meeting %s no longer exists; skipping job", meeting_id)
             return
+        settings = meeting_settings(settings, meeting)
         job = meeting.job
         meeting.status = "processing"
         job.error = None
@@ -661,6 +668,7 @@ def run_regenerate(meeting_id: int, model: str) -> None:
         meeting = db.get(Meeting, meeting_id)
         if meeting is None or meeting.job is None:
             return
+        settings = meeting_settings(settings, meeting)
         job = meeting.job
         meeting.status = "processing"
         job.error = None
