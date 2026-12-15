@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { BuddyWithMessage, type BubbleVariant, type Mood } from "@/components/Buddy";
 import { PrivacyNote } from "@/components/PrivacyNote";
+import { ProviderChoice, type Provider } from "@/components/ProviderChoice";
 import { SeriesSelect } from "@/components/SeriesSelect";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/form";
@@ -41,6 +42,12 @@ export default function UploadPage() {
   // Always the evidence-grounded configuration; the plain one (C1) is generated from the Compare tab.
   const chosenModel = config.data?.default_summarizer ?? "llm";
 
+  // Where to process: offered when the server has both its own GPU models and the cloud keys.
+  const providers = config.data?.providers ?? [];
+  const [providerPick, setProvider] = useState<Provider>();
+  const provider: Provider = providerPick ?? (config.data?.ai_provider === "local" ? "local" : "cloud");
+  const providerToSend = providers.length > 1 ? provider : undefined;
+
   function pick(f: File | undefined) {
     setError(undefined);
     if (!f) return;
@@ -73,7 +80,7 @@ export default function UploadPage() {
     setProgress(0);
     try {
       const meeting = await uploadMeeting(
-        { file, title: title.trim(), model: chosenModel, namesFile, seriesId, agenda },
+        { file, title: title.trim(), model: chosenModel, namesFile, seriesId, agenda, provider: providerToSend },
         setProgress,
       );
       queryClient.invalidateQueries({ queryKey: ["meetings"] });
@@ -214,6 +221,8 @@ export default function UploadPage() {
             the audio transcript from the cloud recording. Without it, speakers are labelled Speaker 1, Speaker 2…
           </p>
         </div>
+
+        <ProviderChoice providers={providers} value={provider} onChange={setProvider} disabled={uploading} />
 
         {uploading && (
           <div className="space-y-1.5">

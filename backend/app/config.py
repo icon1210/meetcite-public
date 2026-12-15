@@ -89,6 +89,26 @@ class Settings(BaseSettings):
         return self.ai_provider == "cloud" and self.ai_mode == "real"
 
     @property
+    def available_providers(self) -> list[str]:
+        """Where a meeting can be processed on this server: "local" needs the GPU extras, "cloud" both keys."""
+        if self.ai_mode != "real":
+            return []
+        from importlib.util import find_spec
+
+        providers = []
+        if find_spec("faster_whisper") is not None:
+            providers.append("local")
+        if self.assemblyai_api_key and self.anthropic_api_key:
+            providers.append("cloud")
+        return providers
+
+    def for_provider(self, provider: str | None) -> "Settings":
+        """A copy of these settings that processes on the given provider (None keeps the server default)."""
+        if provider not in ("local", "cloud") or provider == self.ai_provider:
+            return self
+        return self.model_copy(update={"ai_provider": provider})
+
+    @property
     def uploads_dir(self) -> Path:
         return self.data_dir / "uploads"
 

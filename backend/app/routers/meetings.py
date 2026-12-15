@@ -90,9 +90,17 @@ def create_meeting(
     ] = None,
     series_id: Annotated[int | None, Form(description="Meeting series this meeting belongs to")] = None,
     agenda: Annotated[str | None, Form(max_length=5000, description="Planned agenda, one item per line")] = None,
+    provider: Annotated[
+        Literal["local", "cloud"] | None,
+        Form(description="Where to process: this server's GPU (local) or AssemblyAI + Claude (cloud)"),
+    ] = None,
 ) -> Meeting:
     chosen = model or get_settings().default_summarizer
     _check_model_available(chosen)
+    if provider is not None and provider not in get_settings().available_providers:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, f"{provider.capitalize()} processing is not set up on this server."
+        )
     if series_id is not None:
         owned_series(db, user, series_id)
     names_path = save_names_file(names_file) if names_file is not None and names_file.filename else None
@@ -113,7 +121,13 @@ def create_meeting(
         series_id=series_id,
         agenda=(agenda or "").strip() or None,
         status="queued",
-        job=Job(stage="queued", progress_pct=0.0, warnings=[], stage_timings={}, configuration={}),
+        job=Job(
+            stage="queued",
+            progress_pct=0.0,
+            warnings=[],
+            stage_timings={},
+            configuration={"ai_provider": provider} if provider else {},
+        ),
     )
     db.add(meeting)
     db.commit()

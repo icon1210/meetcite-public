@@ -342,3 +342,5 @@ class ConfigOut(BaseModel):
     signup_code_required: bool = False
     # Live captions while recording (needs cloud mode).
     live_available: bool = False
+    # Where a meeting can be processed; with both, the upload and record pages let the user choose.
+    providers: list[str] = []

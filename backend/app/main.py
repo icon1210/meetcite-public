@@ -111,4 +111,5 @@ def public_config() -> ConfigOut:
         ai_provider="cloud" if s.uses_cloud_ai else "local",
         signup_code_required=bool(s.registration_code),
         live_available=bool(s.uses_cloud_ai and s.assemblyai_api_key),
+        providers=s.available_providers,
     )
